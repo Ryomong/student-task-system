@@ -1,7 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { app } = require("../server");
-
+const { app } = require("./server");
 let server, base;
 
 test.before(async () => {
