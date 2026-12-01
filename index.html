@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Task Management System</title>
+<style>
+:root{
+  --cream:#FBF7EF;
+  --paper:#FFFFFF;
+  --navy:#0E2A47;
+  --navy-2:#16395C;
+  --tan:#B89B6A;
+  --line:#E4DAC8;
+  --ink:#1E2A38;
+  --muted:#6B7684;
+  --red:#A8382F;
+  --red-bg:#FBEAE7;
+  --green:#2F6B4F;
+  --green-bg:#EAF3ED;
+  --amber:#8A6520;
+  --amber-bg:#FBF1DC;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;
+}
+
+h1,h2{margin:0; font-weight:600; letter-spacing:-.01em}
+
+/* ---------- top bar ---------- */
+.topbar{
+  background:var(--navy);
+  color:#F6EFE2;
+  padding:18px 32px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  border-bottom:3px solid var(--tan);
+}
+.brand .mark{
+  display:block;
+  font-size:11px;
+  letter-spacing:.18em;
+  color:var(--tan);
+  font-weight:700;
+  margin-bottom:4px;
+}
+.brand h1{font-size:20px; color:#fff}
+.clock{font-size:13px; color:#C9D3DE}
+
+/* ---------- layout ---------- */
+main{max-width:1180px; margin:0 auto; padding:26px 32px 40px}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:12px;
+  margin-bottom:22px;
+}
+.stat{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:14px 16px;
+}
+.stat .num{display:block; font-size:26px; font-weight:600; color:var(--navy); line-height:1.1}
+.stat .lbl{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.stat.warn .num{color:var(--red)}
+
+.layout{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:18px;
+  align-items:start;
+}
+
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:20px;
+}
+.panel h2{
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  color:var(--muted);
+  margin-bottom:16px;
+}
+
+/* ---------- form ---------- */
+label{
+  display:block;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--navy);
+  margin-bottom:14px;
+}
+input,select{
+  display:block;
+  width:100%;
+  margin-top:6px;
+  padding:9px 11px;
+  font:inherit;
+  font-weight:400;
+  color:var(--ink);
+  background:var(--cream);
+  border:1px solid var(--line);
+  border-radius:4px;
+}
+input:focus,select:focus{
+  outline:2px solid rgba(184,155,106,.45);
+  border-color:var(--tan);
+}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.form-actions{display:flex; gap:8px; margin-top:4px}
+.hint{font-size:12px; color:var(--muted); margin:14px 0 0; line-height:1.45}
+
+.btn{
+  background:var(--navy);
+  color:#F6EFE2;
+  border:0;
+  border-radius:4px;
+  padding:9px 16px;
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+.btn:hover{background:var(--navy-2)}
+.btn.ghost{background:transparent; color:var(--navy); border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+
+/* ---------- list ---------- */
+.list-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.list-head h2{margin:0}
+
+.filters{display:flex; gap:6px; flex-wrap:wrap}
+.chip{
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:5px 12px;
+  font:inherit;
+  font-size:12.5px;
+  color:var(--muted);
+  cursor:pointer;
+}
+.chip:hover{border-color:var(--tan); color:var(--navy)}
+.chip.active{background:var(--navy); border-color:var(--navy); color:#F6EFE2}
+
+table{width:100%; border-collapse:collapse; font-size:13.5px}
+th,td{text-align:left; padding:11px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+th{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  font-weight:600;
+}
+tbody tr:hover{background:#FDFAF4}
+tbody tr:last-child td{border-bottom:0}
+
+td.title{font-weight:600; color:var(--navy)}
+td.title.done{text-decoration:line-through; color:var(--muted); font-weight:400}
+td.due.over{color:var(--red); font-weight:600}
+td.due{white-space:nowrap}
+td.actions{white-space:nowrap}
+.actions{display:flex; gap:6px; flex-wrap:nowrap}
+
+.tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:600;
+  padding:2px 9px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.tag.low{background:#EDEFF2; color:#5A6673}
+.tag.medium{background:var(--amber-bg); color:var(--amber)}
+.tag.high{background:var(--red-bg); color:var(--red)}
+.tag.todo{background:#EDEFF2; color:#5A6673}
+.tag.doing{background:var(--amber-bg); color:var(--amber)}
+.tag.done{background:var(--green-bg); color:var(--green)}
+
+.actions{display:flex; gap:6px; flex-wrap:nowrap}
+.mini{
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:4px 9px;
+  font:inherit;
+  font-size:12px;
+  color:var(--navy);
+  cursor:pointer;
+}
+.mini:hover{border-color:var(--navy); background:#FDFAF4}
+.mini.del{color:var(--red); border-color:#F0D6D2}
+.mini.del:hover{border-color:var(--red); background:var(--red-bg)}
+
+.empty{padding:34px 10px; text-align:center; color:var(--muted)}
+.empty p{margin:0 0 6px}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:16px 32px;
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  main{padding:20px}
+  table{font-size:12.5px}
+  th:nth-child(2),td:nth-child(2){display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">RYO.</span>
+    <h1>Student Task Management System</h1>
+  </div>
+  <div class="topbar-right">
+    <span class="clock" id="clock"></span>
+  </div>
+</header>
+
+<main>
+  <!-- summary -->
+  <section class="stats" id="stats">
+    <div class="stat"><span class="num" id="sTotal">0</span><span class="lbl">Total tasks</span></div>
+    <div class="stat"><span class="num" id="sTodo">0</span><span class="lbl">To do</span></div>
+    <div class="stat"><span class="num" id="sDoing">0</span><span class="lbl">In progress</span></div>
+    <div class="stat"><span class="num" id="sDone">0</span><span class="lbl">Completed</span></div>
+    <div class="stat warn"><span class="num" id="sOver">0</span><span class="lbl">Overdue</span></div>
+  </section>
+
+  <div class="layout">
+    <!-- form -->
+    <section class="panel">
+      <h2 id="formTitle">Add a task</h2>
+      <form id="taskForm" autocomplete="off">
+        <label>Task title
+          <input type="text" id="fTitle" placeholder="e.g. Finish CI/CD report" required>
+        </label>
+        <label>Course
+          <input type="text" id="fCourse" placeholder="e.g. ITNB4634">
+        </label>
+        <div class="row">
+          <label>Due date
+            <input type="date" id="fDue">
+          </label>
+          <label>Priority
+            <select id="fPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="submitBtn">Add task</button>
+          <button type="button" class="btn ghost" id="cancelEdit" hidden>Cancel</button>
+        </div>
+        <p class="hint" id="formHint">Saved in this browser. Nothing is sent anywhere.</p>
+      </form>
+    </section>
+
+    <!-- list -->
+    <section class="panel wide">
+      <div class="list-head">
+        <h2>Task list</h2>
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="todo">To do</button>
+          <button class="chip" data-filter="doing">In progress</button>
+          <button class="chip" data-filter="done">Completed</button>
+        </div>
+      </div>
+
+      <table id="taskTable">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Course</th>
+            <th>Due</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="taskBody"></tbody>
+      </table>
+
+      <div class="empty" id="empty" hidden>
+        <p>No tasks here yet.</p>
+        <p class="hint">Add your first task on the left.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>Student Task Management System </span>
+</footer>
+
+<script>
+/* Student Task Management System
+   Front-end only: tasks are kept in localStorage under "stm.tasks".
+   Edit freely — every function below is plain JavaScript, no build step. */
+
+const STORAGE_KEY = "stm.tasks";
+
+const state = {
+  tasks: [],
+  filter: "all",
+  editingId: null
+};
+
+const el = {
+  form: document.getElementById("taskForm"),
+  formTitle: document.getElementById("formTitle"),
+  submitBtn: document.getElementById("submitBtn"),
+  cancelEdit: document.getElementById("cancelEdit"),
+  title: document.getElementById("fTitle"),
+  course: document.getElementById("fCourse"),
+  due: document.getElementById("fDue"),
+  priority: document.getElementById("fPriority"),
+  body: document.getElementById("taskBody"),
+  empty: document.getElementById("empty"),
+  filters: document.getElementById("filters"),
+  stats: {
+    total: document.getElementById("sTotal"),
+    todo: document.getElementById("sTodo"),
+    doing: document.getElementById("sDoing"),
+    done: document.getElementById("sDone"),
+    over: document.getElementById("sOver")
+  }
+};
+
+/* ---------------- storage ---------------- */
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state.tasks = raw ? JSON.parse(raw) : seed();
+  } catch (err) {
+    state.tasks = seed();
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+}
+
+/* a few sample tasks so the first load is not empty */
+function seed() {
+  const today = new Date();
+  const day = (n) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  return [
+    { id: 1, title: "Draft CI/CD technical report", course: "ITNB4634", due: day(3), priority: "high", status: "doing" },
+    { id: 2, title: "Configure GitHub Actions workflow", course: "ITNB4634", due: day(1), priority: "high", status: "todo" },
+    { id: 3, title: "Deploy app to Azure App Service", course: "ITNB4634", due: day(5), priority: "medium", status: "todo" },
+    { id: 4, title: "Revise subnetting notes", course: "ITNB4654", due: day(-2), priority: "low", status: "todo" }
+  ];
+}
+
+/* ---------------- helpers ---------------- */
+function nextId() {
+  return state.tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+}
+
+function isOverdue(task) {
+  if (!task.due || task.status === "done") return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return task.due < today;
+}
+
+const STATUS_LABEL = { todo: "To do", doing: "In progress", done: "Completed" };
+const NEXT_STATUS = { todo: "doing", doing: "done", done: "todo" };
+
+/* ---------------- render ---------------- */
+function render() {
+  const list = state.tasks.filter(t => state.filter === "all" || t.status === state.filter);
+
+  el.body.innerHTML = "";
+
+  list.forEach(task => {
+    const tr = document.createElement("tr");
+
+    const titleCell = document.createElement("td");
+    titleCell.className = "title" + (task.status === "done" ? " done" : "");
+    titleCell.textContent = task.title;
+
+    const courseCell = document.createElement("td");
+    courseCell.textContent = task.course || "—";
+
+    const dueCell = document.createElement("td");
+    dueCell.className = "due" + (isOverdue(task) ? " over" : "");
+    dueCell.textContent = task.due ? formatDate(task.due) : "—";
+
+    const priCell = document.createElement("td");
+    priCell.innerHTML = `<span class="tag ${task.priority}">${task.priority}</span>`;
+
+    const statusCell = document.createElement("td");
+    statusCell.innerHTML = `<span class="tag ${task.status}">${STATUS_LABEL[task.status]}</span>`;
+
+    const actionsCell = document.createElement("td");
+    actionsCell.className = "actions";
+
+    const advance = document.createElement("button");
+    advance.className = "mini";
+    advance.textContent = task.status === "done" ? "Reopen" : "Advance";
+    advance.addEventListener("click", () => advanceStatus(task.id));
+
+    const edit = document.createElement("button");
+    edit.className = "mini";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => startEdit(task.id));
+
+    const del = document.createElement("button");
+    del.className = "mini del";
+    del.textContent = "Delete";
+    del.addEventListener("click", () => removeTask(task.id));
+
+    actionsCell.append(advance, edit, del);
+
+    tr.append(titleCell, courseCell, dueCell, priCell, statusCell, actionsCell);
+    el.body.appendChild(tr);
+  });
+
+  el.empty.hidden = list.length > 0;
+  renderStats();
+}
+
+function formatDate(iso) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+}
+
+function renderStats() {
+  const total = state.tasks.length;
+  const todo = state.tasks.filter(t => t.status === "todo").length;
+  const doing = state.tasks.filter(t => t.status === "doing").length;
+  const done = state.tasks.filter(t => t.status === "done").length;
+  const over = state.tasks.filter(isOverdue).length;
+
+  el.stats.total.textContent = total;
+  el.stats.todo.textContent = todo;
+  el.stats.doing.textContent = doing;
+  el.stats.done.textContent = done;
+  el.stats.over.textContent = over;
+}
+
+/* ---------------- actions ---------------- */
+function addTask(data) {
+  state.tasks.push({
+    id: nextId(),
+    title: data.title.trim(),
+    course: data.course.trim(),
+    due: data.due,
+    priority: data.priority,
+    status: "todo"
+  });
+  save();
+  render();
+}
+
+function updateTask(id, data) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  task.title = data.title.trim();
+  task.course = data.course.trim();
+  task.due = data.due;
+  task.priority = data.priority;
+  save();
+  render();
+}
+
+function advanceStatus(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  task.status = NEXT_STATUS[task.status];
+  save();
+  render();
+}
+
+function removeTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save();
+  render();
+}
+
+function startEdit(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  state.editingId = id;
+  el.title.value = task.title;
+  el.course.value = task.course || "";
+  el.due.value = task.due || "";
+  el.priority.value = task.priority;
+  el.formTitle.textContent = "Edit task";
+  el.submitBtn.textContent = "Save changes";
+  el.cancelEdit.hidden = false;
+  el.title.focus();
+}
+
+function stopEdit() {
+  state.editingId = null;
+  el.form.reset();
+  el.formTitle.textContent = "Add a task";
+  el.submitBtn.textContent = "Add task";
+  el.cancelEdit.hidden = true;
+}
+
+/* ---------------- events ---------------- */
+el.form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const data = {
+    title: el.title.value,
+    course: el.course.value,
+    due: el.due.value,
+    priority: el.priority.value
+  };
+  if (!data.title.trim()) {
+    el.title.focus();
+    return;
+  }
+  if (state.editingId) {
+    updateTask(state.editingId, data);
+  } else {
+    addTask(data);
+  }
+  stopEdit();
+});
+
+el.cancelEdit.addEventListener("click", stopEdit);
+
+el.filters.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  state.filter = chip.dataset.filter;
+  el.filters.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+  render();
+});
+
+/* clock in the top bar */
+function tick() {
+  document.getElementById("clock").textContent = new Date().toLocaleString("en-GB", {
+    weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
+  });
+}
+
+/* ---------------- start ---------------- */
+load();
+render();
+tick();
+setInterval(tick, 30000);
+</script>
+</body>
+</html>
