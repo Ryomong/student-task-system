@@ -36,5 +36,5 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: ryostudenttask
-          publish-profile: ${{ secrets.RYO_AZURE-APP }}
+          publish-profile: ${{ secrets.RYO_AZURE_APP }}
           package: .
