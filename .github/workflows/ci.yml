@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
 
 jobs:
   build-and-test:
+    name: Build and test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -20,7 +21,7 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Build / syntax check
         run: npm run build
@@ -28,13 +29,33 @@ jobs:
       - name: Run automated tests
         run: npm test
 
+      - name: Upload app package
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-package
+          path: |
+            index.html
+            server.js
+            package.json
+            node_modules
+          retention-days: 1
+
   deploy:
+    name: Deploy to Azure App Service
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
+      - name: Download app package
+        uses: actions/download-artifact@v4
+        with:
+          name: app-package
+
       - name: Deploy to Azure App Service
         uses: azure/webapps-deploy@v3
         with:
           app-name: ryostudenttask
           publish-profile: ${{ secrets.RYO_AZURE_APP }}
           package: .
+
+      - name: Show deployed URL
+        run: echo "https://ryostudenttask-fpeue5f4f8a8fkc2.malaysiawest-01.azurewebsites.net"
