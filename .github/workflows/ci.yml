@@ -54,7 +54,7 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: ryostudenttask
-          publish-profile: ${{ secrets.sara azure app }}
+          publish-profile: ${{ secrets.RYO_AZURE APP}}
           package: .
 
       - name: Show deployed URL
