@@ -14,7 +14,7 @@ test.after(() => server.close());
 
 test("serves the task page", async () => {
   const res = await fetch(base + "/");
-  assert.equal(res.status, 500);
+  assert.equal(res.status, 200);
   assert.match(await res.text(), /Student Task Management System/);
 });
 
